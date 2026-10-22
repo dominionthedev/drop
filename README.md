@@ -25,17 +25,6 @@ drop does not talk to the terminal directly. That's [`leak`](https://github.com/
           Terminal emulator
 ```
 
-## Why not just print styled strings?
-
-Most terminal styling tools (lipgloss and friends) work by producing
-strings with escape sequences baked in. That's fine for text output, but
-it isn't a screen model — there's no cell grid to diff against, no
-z-ordered composition, no addressable position to resolve a click
-against. drop is closer in spirit to what `tcell`/`notcurses` do
-architecturally — a real cell buffer with incremental rendering — except
-as a library that composes underneath an existing event loop (Bubble Tea
-or otherwise) instead of owning one itself.
-
 ## What drop is not
 
 - Not a terminal protocol / escape-sequence library (that's `leak`)
