@@ -251,7 +251,7 @@ col:     0        1        2        3
        └────────┴────────┴────────┴────────┘
 ```
 
-**Write invariant.** Writing into a continuation cell's column directly, or overwriting a primary cell with something narrower, MUST first clear the whole pair back to blank before writing new content — otherwise a stray half-glyph is left on screen, and behavior across terminal emulators is inconsistent once that happens. This MUST be enforced at the write API (e.g. `Surface.Set(row, col, cluster, style)`), not left for callers to remember. `Cell` itself stays a plain value type; nothing mutates it by hand outside that API.
+**Write invariant.** Writing into a continuation cell's column directly, or overwriting a primary cell with something narrower, MUST first clear the whole pair back to blank before writing new content — otherwise a stray half-glyph is left on screen, and behavior across terminal emulators is inconsistent once that happens. This MUST be enforced at the write API, on every path that places a cell, including composition, not left for callers to remember. `Cell` itself stays a plain value type; nothing mutates it by hand outside that API.
 
 **Segmentation.** drop SHOULD NOT implement its own grapheme clustering or East Asian Width tables. `github.com/rivo/uniseg` (already a transitive dependency via the wider Bubble Tea ecosystem) implements UAX #29 clustering and width lookup correctly, and this is a large, yearly-revised correctness surface not worth re-deriving.
 

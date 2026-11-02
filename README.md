@@ -39,9 +39,12 @@ cursor, resize, and mouse position resolution.
 
 ## Status
 
-**Specification-only.** SPEC.md is written; no Go implementation exists
-yet. `go get` will get you an empty module. Track progress in
-[CHANGELOG.md](./CHANGELOG.md).
+**Early implementation.** SPEC.md is the design surface. The core model is
+implemented and tested: `Cell` with grapheme-cluster segmentation, `Surface`
+with the wide-cell write invariant, `Screen` layer composition and resize,
+and `Diff`. Not implemented yet: `Style` (specified, no code), projection
+and rendering to a terminal, cursor, mouse position resolution, and layout.
+Track progress in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Contributing
 

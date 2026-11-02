@@ -13,7 +13,16 @@ first tagged release ships.
   covering cell representation (including wide-character handling),
   composition, layering, layout, projection, rendering, incremental
   rendering, cursor, resize, and mouse position resolution.
-
-No implementation yet — this repository is currently specification-only.
+- `Cell`, `CellsForString` and `StringWidth`: grapheme-cluster cells, with
+  wide characters laid out as a primary cell plus a continuation (R5).
+- `Surface`: a rectangular cell grid whose writes enforce the
+  clear-before-overwrite invariant for wide cells (R5).
+- `Screen`: named layers with position, z order and visibility, composed
+  by `Resolve` with clipping at the edges, plus `Resize` (R6, R7, R8, R14).
+- `Diff`: the cell-level difference between two surfaces, with a full
+  redraw when their sizes differ (R12).
+- Style specified in `SPEC.md` (R5, R8, R10, R12, R15): OKLCH colors and
+  palette tokens, unpainted cells, layer opacity and tint, resolution at
+  projection. Specification only; no code yet.
 
 [Unreleased]: https://github.com/dominionthedev/drop/commits/main
