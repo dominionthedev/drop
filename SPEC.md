@@ -235,7 +235,7 @@ A grapheme cluster does not map 1:1 to a column, but the grid MUST stay addressa
 type Cell struct {
     Content string // the full grapheme cluster — not a rune
     Width   uint8  // 1 or 2 columns; 0 marks a continuation placeholder
-    Style   Style  // color/attributes carried per cell; fields not yet specified
+    Style   Style  // color and attributes carried per cell; see Style below
 }
 ```
 
@@ -258,6 +258,35 @@ col:     0        1        2        3
 **Known limitation, not a defect to chase:** emoji width disagreement across terminals is real and unsolved industry-wide — some terminals render certain emoji at width 1 depending on variation selector or font, and legacy `wcwidth` tables disagree with Unicode's own emoji width recommendations. drop follows Unicode's recommended tables via uniseg and documents that some terminals will occasionally disagree; this is not something to solve here.
 
 **Naming note.** The position tracked while composing content into a Surface (advance by `Width` per cluster written, not by 1) is a different concept from the terminal's real cursor (R13). It MUST NOT be called "cursor." This document refers to it as the **pen**.
+
+**Style.** Every Cell carries a Style, and a Style is a plain value that compares with `==`: two cells are equal exactly when they would render identically. Incremental rendering (R12) depends on that, so Style MUST NOT contain pointers, slices, maps, or floating-point fields.
+
+```go
+type Style struct {
+    Fg, Bg, UnderlineColor Color
+    Attrs     Attr          // bold, dim, italic, strikethrough, reverse
+    Underline UnderlineKind // none, single, double, curly, dotted, dashed
+    Link      LinkID        // 0 = none; reserved, see below
+}
+```
+
+The zero Style means the terminal's default for everything, with no attributes.
+
+**Color.** A Color is exactly one of:
+
+- *Unset* — no opinion. During composition (R8) an Unset color lets the cell below show through; at projection (R10) whatever remains Unset means the terminal's default.
+- *Literal* — a color in OKLCH (lightness, chroma, hue) plus alpha.
+- *Token* — a small integer naming an entry in a Palette, resolved at projection.
+
+OKLCH is the canonical space because the operations drop performs on color — blending layers, fading, dimming, degrading to a smaller palette — behave predictably in a perceptual space and badly in raw RGB. Literals MUST be stored as fixed-point integers, not floats, so cell equality stays exact; a float round-trip through blending would otherwise show Diff phantom changes. 16 bits each for lightness, chroma and hue, and 8 bits for alpha, is a reasonable shape (SHOULD).
+
+**Tokens and palettes.** A Palette maps tokens to Literals. It is an input to composition and projection, never state held by a Surface or Screen. A palette entry MUST resolve to a Literal, never to another Token, so resolution cannot loop. Cells hold the token rather than the color it resolves to, so replacing the palette restyles everything that references it without touching a single cell.
+
+**Attributes.** The set is deliberately small and closed for now: bold, dim, italic, strikethrough and reverse, plus underline kind and underline color. Attributes beyond what SGR expresses MAY be added by later revisions; none are designed here.
+
+**Hyperlinks.** `Link` is reserved so that adding hyperlinks later doesn't change Cell's shape. Nothing else about hyperlinks is specified here.
+
+**Unpainted cells.** A cell with width 1 and empty `Content` is *unpainted*: no glyph and no style opinion. It MUST carry the zero Style, so all unpainted cells are equal. A width-0 cell remains a continuation placeholder; no other cell has empty Content, so Width alone tells the two apart. Unpainted is not the same as blank: a space with a background color is painted. Unpainted cells are what let a layer have holes (R8).
 
 ---
 
@@ -300,6 +329,8 @@ clipping
 
 This is one of the places where drop can potentially go considerably beyond a simple cell buffer.
 
+How overlapping and translucent content resolves is specified in R8.
+
 ---
 
 ### R8 — Layering
@@ -315,6 +346,17 @@ z = 0   background
 ```
 
 The final terminal display is the result of resolving those layers by paint order — this is purely an ordering concern, not a geometric one.
+
+**Layer properties.** Beyond its surface, position, order and visibility, a layer carries an *opacity* (0 through 1, fixed-point like Color) and a *mode*, `Cover` or `Tint`.
+
+**Composition.** Each destination cell is resolved from the layers covering it, lowest first:
+
+- *Cover* (the default). An unpainted source cell changes nothing. A painted source cell replaces the glyph below it, and any color it leaves Unset is taken from the cell below, so a label placed on a colored panel keeps the panel's background.
+- *Tint.* The layer contributes color only: its colors are blended over the colors of the cells below, the glyphs below are kept, and the tint layer's own glyphs are ignored. This is what a dimmed backdrop, a color wash, or a vignette needs. A Cover layer can't provide it, because it would replace the text it is meant to dim.
+- *Opacity.* Below 1, a layer's colors are blended toward the colors below, in OKLCH. For Cover, the glyph is not blended: a cell holds one glyph, so the layer's glyph still replaces the one beneath and only its color is partial, fading in from the background it sits on. That is a terminal limit (R19), not a drop one.
+- *Wide cells.* The write invariant (R5) holds during composition: a painted cell landing on half of a wide pair clears the pair, and an unpainted cell never touches one.
+
+**Blending needs literals.** Blending takes Literal operands, so composition takes the Palette and resolves the tokens it blends. Cells that take part in no blend keep their tokens. Unset colors take part in a blend as the terminal's default foreground and background, which the host SHOULD supply (leak can query them); where they are unknown, a blend involving an Unset color falls back to the source color, unblended.
 
 A logical canvas larger than the physical viewport, with a scroll offset, is a plausible future feature and is explicitly *not* part of this requirement. If it's pursued later, it should be specified on its own terms rather than folded into "layering."
 
@@ -374,6 +416,14 @@ Conceptually:
              leak.Terminal
 ```
 
+**Inputs.** Projection takes the Palette (R5) and the terminal's capabilities — the color depth it reports and which extended attributes it supports, as leak can determine — and produces a surface that contains no tokens.
+
+**Resolution.** Tokens are resolved against the palette, then each Literal is mapped to the terminal's color depth. Truecolor is emitted as is. For 256 colors, the nearest entry among the fixed color cube and grayscale ramp (indices 16–255) by perceptual distance; never the first sixteen, whose appearance the user's theme controls. For 16 colors, the nearest of the standard sixteen, using host-supplied values when known.
+
+An OKLCH value can lie outside what a terminal can display. Such values MUST be mapped into gamut by reducing chroma while holding lightness and hue, not by clipping each channel independently, which shifts hue.
+
+**Capability gating.** The renderer MUST NOT emit anything the terminal hasn't reported supporting — curly underlines, underline color, and so on. Where an attribute isn't supported, it falls back to the nearest plain-SGR form, for example a plain underline for a curly one.
+
 ---
 
 ### R11 — Rendering
@@ -418,6 +468,8 @@ previous screen
 ```
 
 This is important for performance, but it should be a rendering concern rather than something that contaminates the Screen abstraction.
+
+**Compare what is presented.** Because Style holds tokens, two equal cells can look different under a different palette, and two unequal cells can look the same. The comparison MUST therefore be made on palette-resolved surfaces (R10), which contain no tokens. A palette change then repaints exactly the cells whose resolved appearance changed, rather than the whole screen or nothing.
 
 ---
 
@@ -472,10 +524,11 @@ type Hit struct {
 
 Resolution MUST be the same function regardless of the event's Action (click, drag/motion, or scroll) — leak's `MouseEvent` already distinguishes these; drop shouldn't need two separate resolution paths for "click" versus "drag."
 
-Two details this MUST get right, both direct consequences of decisions made elsewhere in this document:
+Three details this MUST get right, all direct consequences of decisions made elsewhere in this document:
 
 - **Wide cells** (R5): a physical coordinate landing on a continuation placeholder MUST resolve back to the primary cell's column, not report a hit on empty space.
 - **Coordinate systems**: SGR mouse reporting is 1-based (consistent with cursor-position-report convention, same as leak's `CursorPositionEvent`); a `[]Cell` grid is 0-based. That conversion happens here, in drop's resolution function — not in leak, which stays protocol-truth, and not duplicated in the host.
+- **Transparency** (R5, R8): a coordinate landing on an unpainted cell falls through to the layer below, and a Tint layer is never a hit target, since it is purely visual. A host that wants a modal backdrop to capture clicks adds a Cover layer for that.
 
 Click semantics — double-click timing, drag thresholds, hover enter/leave — are explicitly out of scope, same tier as Button/Table in the Scope section above. drop answers "what was hit"; what that means is the host's problem.
 
