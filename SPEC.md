@@ -259,7 +259,7 @@ col:     0        1        2        3
 
 **Naming note.** The position tracked while composing content into a Surface (advance by `Width` per cluster written, not by 1) is a different concept from the terminal's real cursor (R13). It MUST NOT be called "cursor." This document refers to it as the **pen**.
 
-**Style.** Every Cell carries a Style, and a Style is a plain value that compares with `==`: two cells are equal exactly when they would render identically. Incremental rendering (R12) depends on that, so Style MUST NOT contain pointers, slices, maps, or floating-point fields.
+**Style.** Every Cell carries a Style, and a Style is a plain value that compares with `==`, and two equal cells always render identically. The converse is not promised: two different colors can degrade to the same terminal color, so unequal cells may still look the same. Incremental rendering (R12) depends on the first property, so Style MUST NOT contain pointers, slices, maps, or floating-point fields.
 
 ```go
 type Style struct {
