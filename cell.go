@@ -2,14 +2,6 @@ package drop
 
 import "github.com/rivo/uniseg"
 
-// Style carries per-cell color and text attributes. Its fields are
-// intentionally left unspecified here — see SPEC.md R5, which defers
-// Style's design on purpose. This placeholder exists so Cell has
-// something to hold and so the write invariant (R5) has a value to
-// carry through a clear-and-rewrite, not because Style's shape is
-// settled. Do not build against this expecting real fields yet.
-type Style struct{}
-
 // Cell represents what occupies one grid position in a Surface.
 //
 // A grid position is addressed by column, not by codepoint or by

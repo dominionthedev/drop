@@ -131,18 +131,17 @@ func TestBlankCell(t *testing.T) {
 	}
 }
 
-// assertCells compares content/width, ignoring Style since Style{} is
-// currently a zero-field placeholder (SPEC.md R5) with nothing to
-// meaningfully compare.
+// assertCells compares whole cells, Style included. It used to skip Style
+// because Style was an empty placeholder; now that it has fields, ignoring
+// it would hide a cell that lost or gained styling.
 func assertCells(t *testing.T, got, want []Cell) {
 	t.Helper()
 	if len(got) != len(want) {
 		t.Fatalf("got %d cells, want %d\ngot:  %#v\nwant: %#v", len(got), len(want), got, want)
 	}
 	for i := range want {
-		if got[i].Content != want[i].Content || got[i].Width != want[i].Width {
-			t.Fatalf("cell %d: got {%q, %d}, want {%q, %d}",
-				i, got[i].Content, got[i].Width, want[i].Content, want[i].Width)
+		if got[i] != want[i] {
+			t.Fatalf("cell %d: got %#v, want %#v", i, got[i], want[i])
 		}
 	}
 }
