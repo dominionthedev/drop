@@ -29,6 +29,22 @@ func blankCell(style Style) Cell {
 	return Cell{Content: " ", Width: 1, Style: style}
 }
 
+// unpaintedCell is a width-1 cell with empty Content and the zero Style
+// (SPEC.md R5): no glyph and no style opinion. It is what lets a layer
+// have holes. It is not a blank cell, which is a painted space that can
+// carry a background, and it is not a continuation, which has width 0.
+func unpaintedCell() Cell {
+	return Cell{Width: 1}
+}
+
+// isUnpainted reports whether c is an unpainted cell. Width alone
+// separates it from a continuation: no other cell has empty Content, so
+// width 0 with empty Content is a continuation and width 1 with empty
+// Content is unpainted.
+func (c Cell) isUnpainted() bool {
+	return c.Width == 1 && c.Content == ""
+}
+
 // isContinuation reports whether c is a continuation placeholder — the
 // second column of a wide cell, carrying no independent content.
 func (c Cell) isContinuation() bool {

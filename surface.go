@@ -100,6 +100,12 @@ func (s *Surface) setCell(row, col int, c Cell) bool {
 	if c.Width == 2 && s.index(row, col+1) < 0 {
 		return false
 	}
+	if c.isUnpainted() {
+		// An unpainted cell must carry the zero Style so that all
+		// unpainted cells are equal (SPEC.md R5); a stray style on one
+		// would make Diff see a change where nothing is visible.
+		c.Style = Style{}
+	}
 	s.clearPairAt(row, col)
 	s.cells[i] = c
 	return true
