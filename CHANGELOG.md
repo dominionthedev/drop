@@ -23,6 +23,11 @@ first tagged release ships.
   redraw when their sizes differ (R12).
 - Style specified in `SPEC.md` (R5, R8, R10, R12, R15): OKLCH colors and
   palette tokens, unpainted cells, layer opacity and tint, resolution at
-  projection. Specification only; no code yet.
+  projection.
+- `Color` (unset, a fixed-point OKLCH literal, or a palette token),
+  `Style`, `Attr`, `UnderlineKind`, `Palette`, and the unpainted cell
+  (R5). Cell equality now covers styling, so `Diff` sees a style-only
+  change. Composition with opacity and tint, projection, and gamut
+  mapping are not implemented yet.
 
 [Unreleased]: https://github.com/dominionthedev/drop/commits/main

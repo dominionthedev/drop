@@ -42,8 +42,10 @@ cursor, resize, and mouse position resolution.
 **Early implementation.** SPEC.md is the design surface. The core model is
 implemented and tested: `Cell` with grapheme-cluster segmentation, `Surface`
 with the wide-cell write invariant, `Screen` layer composition and resize,
-and `Diff`. Not implemented yet: `Style` (specified, no code), projection
-and rendering to a terminal, cursor, mouse position resolution, and layout.
+and `Diff`, plus the Style data model: OKLCH colors, palette tokens,
+attributes, and unpainted cells. Not implemented yet: composition with
+transparency and tint, projection and rendering to a terminal (including
+color conversion), cursor, mouse position resolution, and layout.
 Track progress in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Contributing
