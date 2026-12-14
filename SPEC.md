@@ -449,6 +449,20 @@ Screen
       leak.Terminal
 ```
 
+**Output target.** The renderer writes to an `io.Writer`, which a `leak.Terminal` is. Presenting through leak (R3) therefore needs leak's sequence builders but not its Terminal type.
+
+**Frames.** A frame is a resolved Surface (R8, R10). Each frame is written with a single `Write` call, so it is never interleaved with other output and costs one write over a slow link. It is bracketed by synchronized output, which a terminal that doesn't support it ignores; the bracket MAY be turned off.
+
+**Minimal updates.** Only cells that differ from the previously presented frame (R12) are written. Adjacent changed cells are written as one run after one cursor move, and the renderer tracks where the cursor ends up so it never moves when it is already in the right place. A continuation cell is never written on its own: the wide cell before it covers both columns, so if only a continuation differs, its wide cell is rewritten.
+
+**Full redraw.** With no previous frame, after the host says the screen can no longer be trusted, when a write fails, or when the size changed (R14), the screen is erased and every cell is written. A failed write MUST force the next frame to be a full redraw, since how much of the failed frame reached the terminal is unknown.
+
+**Autowrap.** Writing into the bottom-right cell with autowrap on can scroll the screen. The renderer MUST turn autowrap off for the duration of a frame and restore it afterwards.
+
+**Untrusted content.** A cell's Content can come from anywhere, and a terminal acts on control characters. A cell whose Content contains any is presented as blanks of its width rather than written, so cell content can never inject a sequence.
+
+**What a frame leaves behind.** Attributes are set only when they differ from what was last written, and reset by the end of every frame, so the terminal is never left bold. Where the cursor sits after a frame is unspecified until R13 defines cursor semantics, and cursor visibility is not touched. An unpainted cell (R5) in a frame is presented as a blank in default style; a frame from `Screen.Resolve` contains none.
+
 ---
 
 ### R12 — Incremental rendering
