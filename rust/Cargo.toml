@@ -1,0 +1,25 @@
+[package]
+name = "drop-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Build a terminal's screen from layers of cells and draw only what changed"
+license = "MIT"
+repository = "https://github.com/dominionthedev/drop"
+readme = "README.md"
+keywords = ["terminal", "tui", "screen", "renderer", "oklch"]
+categories = ["command-line-interface", "rendering"]
+# The tests read ../testdata, which isn't part of the package.
+include = ["src/**", "examples/**", "README.md", "LICENSE"]
+
+[lib]
+name = "drop"
+
+[dependencies]
+# Published crates can't depend on git, so cargo leaves `git` out when
+# publishing and leak-rs has to be on crates.io first.
+leak-rs = { version = "0.1", git = "https://github.com/dominionthedev/leak", rev = "f48d46f" }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

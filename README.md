@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/dominionthedev/drop/actions/workflows/ci.yml/badge.svg)](https://github.com/dominionthedev/drop/actions/workflows/ci.yml)
 
-**drop** is a terminal screen toolkit for Go — abstractions for
+**drop** is a terminal screen toolkit for Go and [Rust](./rust) — abstractions for
 constructing, composing, manipulating, and rendering a virtual screen onto
 a terminal.
 
@@ -43,9 +43,14 @@ cursor, resize, and mouse position resolution.
 implemented and tested: `Cell` with grapheme-cluster segmentation, `Surface`
 with the wide-cell write invariant, `Screen` layer composition and resize,
 and `Diff`, plus the Style data model: OKLCH colors, palette tokens,
-attributes, and unpainted cells. Not implemented yet: composition with
+attributes, and unpainted cells. Not implemented in Go yet: composition with
 transparency and tint, projection and rendering to a terminal (including
 color conversion), cursor, mouse position resolution, and layout.
+
+The [Rust version](./rust) is further along: it also has composition with
+opacity and tint, projection, and the renderer. Both run the same
+[test cases](./testdata) for what they share.
+
 Track progress in [CHANGELOG.md](./CHANGELOG.md).
 
 ## Contributing
