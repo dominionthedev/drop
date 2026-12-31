@@ -164,3 +164,27 @@ func TestClearResetsSurface(t *testing.T) {
 		}
 	}
 }
+
+func TestWriteStringClipsAtLeftEdge(t *testing.T) {
+	tests := []struct {
+		name string
+		col  int
+		in   string
+		want []string
+	}{
+		{"narrow", -2, "abcd", []string{"c", "d", " "}},
+		{"wide cluster cut in half is skipped whole", -1, "字b", []string{" ", "b", " "}},
+		{"entirely off-surface", -5, "ab", []string{" ", " ", " "}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := NewSurface(3, 1)
+			s.WriteString(0, tt.col, tt.in, Style{})
+			for col, want := range tt.want {
+				if got := s.At(0, col); got.Content != want || got.Width != 1 {
+					t.Errorf("col %d = %+v, want %q", col, got, want)
+				}
+			}
+		})
+	}
+}

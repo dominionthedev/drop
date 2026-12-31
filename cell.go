@@ -115,5 +115,10 @@ func CellsForString(s string, style Style) []Cell {
 // segmented into cells — equivalent to len(CellsForString(s, Style{}))
 // but without allocating the cell slice.
 func StringWidth(s string) int {
-	return uniseg.StringWidth(s)
+	width := 0
+	gr := uniseg.NewGraphemes(s)
+	for gr.Next() {
+		width += int(clusterWidth(gr.Str()))
+	}
+	return width
 }

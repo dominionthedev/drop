@@ -67,13 +67,20 @@ func (s *Surface) Clear(style Style) {
 // doesn't fit is neither wrapped nor truncated mid-cluster. If a wide
 // cluster's second column would fall outside the surface, the whole
 // cluster is skipped rather than placing a primary cell whose
-// continuation doesn't exist in the grid.
+// continuation doesn't exist in the grid. A negative col clips the same
+// way on the left: only what reaches column 0 is written.
 func (s *Surface) WriteString(row, col int, str string, style Style) {
 	if row < 0 || row >= s.height {
 		return
 	}
 	pen := col
 	for _, c := range CellsForString(str, style) {
+		// Off the left edge, or the second half of a wide cluster whose
+		// first half was.
+		if pen < 0 || (pen == 0 && c.isContinuation()) {
+			pen++
+			continue
+		}
 		if !s.setCell(row, pen, c) {
 			return
 		}

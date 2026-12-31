@@ -30,4 +30,10 @@ first tagged release ships.
   change. Composition with opacity and tint, projection, and gamut
   mapping are not implemented yet.
 
+### Fixed
+- `StringWidth` disagreed with `CellsForString` on clusters Unicode
+  makes wider than two columns (U+2E3A, U+2E3B).
+- `Surface.WriteString` at a negative column wrote nothing at all; it now
+  clips at the left edge as it does at the right.
+
 [Unreleased]: https://github.com/dominionthedev/drop/commits/main
