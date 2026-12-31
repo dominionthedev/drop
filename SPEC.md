@@ -2,13 +2,15 @@
 
 ## Definition
 
-> **drop is a terminal screen toolkit for Go that provides abstractions for constructing, composing, manipulating, and rendering a virtual screen onto a terminal.**
+> **drop is a terminal screen toolkit for Go and Rust that provides abstractions for constructing, composing, manipulating, and rendering a virtual screen onto a terminal.**
 
-drop does not model the terminal itself.
+drop models a terminal's screen, from either side. It can build a screen to send to a terminal, and it can hold the screen a program has drawn and hand it to an emulator as a finished frame. It never owns the device, the bytes or the emulator.
 
-The terminal is provided by `leak`.
+The device and the bytes are `leak`'s.
 
-drop models what is **presented on the terminal**.
+This document specifies the first side, building a screen. The second is not specified yet.
+
+The Go and Rust versions MAY differ in API. They MUST NOT differ in cells, widths or the bytes they write, and `testdata/` holds the cases both have to pass.
 
 ```text
              Application
@@ -255,6 +257,8 @@ col:     0        1        2        3
 
 **Segmentation.** drop SHOULD NOT implement its own grapheme clustering or East Asian Width tables. `github.com/rivo/uniseg` (already a transitive dependency via the wider Bubble Tea ecosystem) implements UAX #29 clustering and width lookup correctly, and this is a large, yearly-revised correctness surface not worth re-deriving.
 
+The two versions MUST agree on every cluster and width, and Rust's usual crates follow other Unicode versions and other width rules than uniseg. The Rust version therefore follows uniseg's rules over a table generated from uniseg's own data, and `make check` fails when that table is out of date.
+
 **Known limitation, not a defect to chase:** emoji width disagreement across terminals is real and unsolved industry-wide — some terminals render certain emoji at width 1 depending on variation selector or font, and legacy `wcwidth` tables disagree with Unicode's own emoji width recommendations. drop follows Unicode's recommended tables via uniseg and documents that some terminals will occasionally disagree; this is not something to solve here.
 
 **Naming note.** The position tracked while composing content into a Surface (advance by `Width` per cluster written, not by 1) is a different concept from the terminal's real cursor (R13). It MUST NOT be called "cursor." This document refers to it as the **pen**.
@@ -331,6 +335,8 @@ This is one of the places where drop can potentially go considerably beyond a si
 
 How overlapping and translucent content resolves is specified in R8.
 
+**What a layer holds.** A layer holds a Surface, a Drawing or a Picture. drop keeps all three and paints none. A Drawing or Picture must carry a stand-in Surface, which is used when the screen is flattened. A layer's place and scroll may be finer than one cell. Drawings, Pictures and finer placement are not specified further yet.
+
 ---
 
 ### R8 — Layering
@@ -353,10 +359,10 @@ The final terminal display is the result of resolving those layers by paint orde
 
 - *Cover* (the default). An unpainted source cell changes nothing. A painted source cell replaces the glyph below it, and any color it leaves Unset is taken from the cell below, so a label placed on a colored panel keeps the panel's background.
 - *Tint.* The layer contributes color only: its colors are blended over the colors of the cells below, the glyphs below are kept, and the tint layer's own glyphs are ignored. This is what a dimmed backdrop, a color wash, or a vignette needs. A Cover layer can't provide it, because it would replace the text it is meant to dim.
-- *Opacity.* Below 1, a layer's colors are blended toward the colors below, in OKLCH. For Cover, the glyph is not blended: a cell holds one glyph, so the layer's glyph still replaces the one beneath and only its color is partial, fading in from the background it sits on. That is a terminal limit (R19), not a drop one.
+- *Opacity.* Below 1, a layer's colors are blended toward the colors below, in OKLCH. For Cover, the glyph is not blended: a cell holds one glyph, so the layer's glyph still replaces the one beneath and only its color is partial, fading in from the background it sits on. That is a terminal limit (R19), not a drop one. The background is therefore blended first, and the glyph's color over the result. A layer at opacity 0 is not drawn.
 - *Wide cells.* The write invariant (R5) holds during composition: a painted cell landing on half of a wide pair clears the pair, and an unpainted cell never touches one.
 
-**Blending needs literals.** Blending takes Literal operands, so composition takes the Palette and resolves the tokens it blends. Cells that take part in no blend keep their tokens. Unset colors take part in a blend as the terminal's default foreground and background, which the host SHOULD supply (leak can query them); where they are unknown, a blend involving an Unset color falls back to the source color, unblended.
+**Blending needs literals.** Blending takes Literal operands, so composition takes the Palette and resolves the tokens it blends. Cells that take part in no blend keep their tokens. The hue moves along the shorter way round, forward when both are equal; a color without chroma has no hue, so the other color's holds. Blending works on the stored integers only, so every implementation gets the same result. A token the palette doesn't have contributes nothing to a blend. Unset colors take part in a blend as the terminal's default foreground and background, which the host SHOULD supply (leak can query them); where they are unknown, a blend involving an Unset color falls back to the source color, unblended.
 
 A logical canvas larger than the physical viewport, with a scroll offset, is a plausible future feature and is explicitly *not* part of this requirement. If it's pursued later, it should be specified on its own terms rather than folded into "layering."
 
