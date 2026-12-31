@@ -1,0 +1,13 @@
+[
+  {"name": "no layers", "size": [2, 1], "layers": [], "rows": [[" ", " "]]},
+  {"name": "higher z wins", "size": [3, 1], "layers": [{"size": [1, 1], "z": 2, "at": [0, 1], "write": [[0, 0, "T"]]}, {"size": [3, 1], "z": 1, "at": [0, 0], "write": [[0, 0, "abc"]]}], "rows": [["a", "T", "c"]]},
+  {"name": "equal z stacks in order", "size": [1, 1], "layers": [{"size": [1, 1], "at": [0, 0], "write": [[0, 0, "a"]]}, {"size": [1, 1], "at": [0, 0], "write": [[0, 0, "b"]]}], "rows": [["b"]]},
+  {"name": "clipped at every edge", "size": [2, 2], "layers": [{"size": [4, 4], "at": [-1, -1], "write": [[0, 0, "abcd"], [1, 0, "efgh"], [2, 0, "ijkl"], [3, 0, "mnop"]]}], "rows": [["f", "g"], ["j", "k"]]},
+  {"name": "wide cell off the left edge", "size": [3, 1], "layers": [{"size": [4, 1], "at": [0, -1], "write": [[0, 0, "字ab"]]}], "rows": [[" ", "a", "b"]]},
+  {"name": "wide cell off the right edge", "size": [2, 1], "layers": [{"size": [3, 1], "at": [0, 0], "write": [[0, 0, "a字"]]}], "rows": [["a", " "]]},
+  {"name": "half a wide cell covered on the left", "size": [2, 1], "layers": [{"size": [2, 1], "at": [0, 0], "write": [[0, 0, "字"]]}, {"size": [1, 1], "z": 1, "at": [0, 0], "write": [[0, 0, "x"]]}], "rows": [["x", " "]]},
+  {"name": "half a wide cell covered on the right", "size": [2, 1], "layers": [{"size": [2, 1], "at": [0, 0], "write": [[0, 0, "字"]]}, {"size": [1, 1], "z": 1, "at": [0, 1], "write": [[0, 0, "x"]]}], "rows": [[" ", "x"]]},
+  {"name": "wide over two halves", "size": [4, 1], "layers": [{"size": [4, 1], "at": [0, 0], "write": [[0, 0, "字宇"]]}, {"size": [2, 1], "z": 1, "at": [0, 1], "write": [[0, 0, "宙"]]}], "rows": [[" ", "宙", null, " "]]},
+  {"name": "written over the left edge", "size": [3, 1], "layers": [{"size": [3, 1], "at": [0, 0], "write": [[0, -1, "abc"]]}], "rows": [["b", "c", " "]]},
+  {"name": "wide written over the left edge", "size": [3, 1], "layers": [{"size": [3, 1], "at": [0, 0], "write": [[0, -1, "字b"]]}], "rows": [[" ", "b", " "]]}
+]
