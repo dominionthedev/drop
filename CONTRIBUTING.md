@@ -1,26 +1,29 @@
 # Contributing
 
-This is currently a single-maintainer project, and right now it's
-specification-only — there is no implementation yet. Read [SPEC.md](./SPEC.md)
-first; it's the actual design surface at this stage.
+This is currently a single-maintainer project. Read [SPEC.md](./SPEC.md)
+first; it's the actual design surface.
 
-## Right now (pre-implementation)
+## The spec
 
-The useful contribution at this phase is discussion, not code: open an
+The most useful contribution right now is discussion, not code: open an
 issue against a specific requirement in SPEC.md if something is
 underspecified, ambiguous, or you think should be scoped differently.
 Requirements explicitly flagged as open questions in the spec (layout's
 package boundary, for one) are exactly the kind of thing worth raising.
 
-## Once implementation begins
+## Code
 
 ```bash
 make check
 ```
 
-will run `go build`, `go vet`, a `gofmt -l` check, and `go test -race` for
+runs `go build`, `go vet`, a `gofmt -l` check, and `go test -race` for
 every package — this is exactly what CI runs, so green locally means
-green in CI. The same conventions apply as elsewhere in this ecosystem:
+green in CI. `make check-rust` does the same for `rust/`.
+
+The Go and Rust versions must agree on cells, widths and bytes. A change to
+either starts with a case in `testdata/`, and lands in both once both have
+the feature. The same conventions apply as elsewhere in this ecosystem:
 
 - **Commit messages** — conventional commits, kept short: `type(scope):
   what changed`, e.g. `feat(cell): add wide-character continuation`. A

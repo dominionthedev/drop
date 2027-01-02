@@ -1,0 +1,17 @@
+[
+  {"text": "", "cells": []},
+  {"text": "ab", "cells": ["a", "b"]},
+  {"text": "字a", "cells": ["字", null, "a"]},
+  {"text": "éx", "cells": ["é", "x"]},
+  {"text": "👨‍👩‍👧", "cells": ["👨‍👩‍👧", null]},
+  {"text": "🇳🇬🇬", "cells": ["🇳🇬", null, "🇬", null]},
+  {"text": "👍🏽", "cells": ["👍🏽", null]},
+  {"text": "❤❤️", "cells": ["❤", "❤️", null]},
+  {"text": "⌚︎⌚", "cells": ["⌚︎", "⌚", null]},
+  {"text": "1️⃣", "cells": ["1️⃣"]},
+  {"text": "한한", "cells": ["한", null, "한", null]},
+  {"text": "⸺⸻", "cells": ["⸺", null, "⸻", null]},
+  {"text": "☰䷀", "cells": ["☰", "䷀"]},
+  {"text": "a\n\t\u001b[​b", "cells": ["a", "[", "b"]},
+  {"text": "ｱﾞ", "cells": ["ｱﾞ"]}
+]

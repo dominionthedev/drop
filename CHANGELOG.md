@@ -28,6 +28,19 @@ first tagged release ships.
   `Style`, `Attr`, `UnderlineKind`, `Palette`, and the unpainted cell
   (R5). Cell equality now covers styling, so `Diff` sees a style-only
   change. Composition with opacity and tint, projection, and gamut
-  mapping are not implemented yet.
+  mapping are not implemented yet in Go.
+- A Rust version, in `rust/` (package `drop-rs`, library `drop`). Besides
+  the above it has composition with opacity and tint (R8), projection to
+  truecolor, 256 and 16 colors with gamut mapping (R10), and the renderer
+  (R11).
+- `testdata/`: the cases both versions have to pass.
+- `SPEC.md`: drop models a terminal's screen from either side, a layer may
+  hold a drawing or a picture, and how exactly colors blend (R8).
+
+### Fixed
+- `StringWidth` disagreed with `CellsForString` on clusters Unicode
+  makes wider than two columns (U+2E3A, U+2E3B).
+- `Surface.WriteString` at a negative column wrote nothing at all; it now
+  clips at the left edge as it does at the right.
 
 [Unreleased]: https://github.com/dominionthedev/drop/commits/main

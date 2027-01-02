@@ -24,6 +24,12 @@ if [ -n "$unformatted" ]; then
 	exit 1
 fi
 
+echo "==> Unicode table of the Rust version"
+if ! go run ./internal/unicodegen | cmp - rust/src/unicode/table.rs; then
+	echo "run: make unicode"
+	exit 1
+fi
+
 echo "==> test"
 go test ./... -race
 

@@ -145,3 +145,13 @@ func assertCells(t *testing.T, got, want []Cell) {
 		}
 	}
 }
+
+// Unicode gives U+2E3A and U+2E3B widths of 3 and 4, wider than a cell
+// pair, so StringWidth has to clamp the way CellsForString does.
+func TestStringWidthMatchesCellsForOverwideClusters(t *testing.T) {
+	for _, s := range []string{"\u2e3a", "\u2e3b", "a\u2e3bb"} {
+		if got, want := StringWidth(s), len(CellsForString(s, Style{})); got != want {
+			t.Errorf("StringWidth(%q) = %d, want %d", s, got, want)
+		}
+	}
+}
